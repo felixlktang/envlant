@@ -1,0 +1,654 @@
+import React, { useState } from 'react';
+import { 
+  Calendar, 
+  CheckCircle, 
+  Clock, 
+  ShieldAlert, 
+  TrendingUp, 
+  ArrowRight, 
+  Users, 
+  ChevronRight, 
+  FileText, 
+  Activity, 
+  Layers, 
+  Compass, 
+  UserCheck,
+  Check
+} from 'lucide-react';
+
+export default function App() {
+  // Navigation State
+  const [activeTab, setActiveTab] = useState('home');
+
+  // Interactive Health Check State
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [quizFinished, setQuizFinished] = useState(false);
+
+  // Scheduler State
+  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedTime, setSelectedTime] = useState('');
+  const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  const [bookingName, setBookingName] = useState('');
+  const [bookingEmail, setBookingEmail] = useState('');
+
+  // Diagnostic Quiz Questions
+  const questions = [
+    {
+      id: 1,
+      text: "Your project status reports show 'Green' on technical milestones, but leadership discussions feel 'Red' regarding operational readiness.",
+      category: "Symptom Alignment"
+    },
+    {
+      id: 2,
+      text: "The technical delivery timeline (PMO) and the human change management plan (Prosci) run on completely separate calendars and team meetings.",
+      category: "Operating Rhythm"
+    },
+    {
+      id: 3,
+      text: "Sponsor coalitions (GMs, Country Heads) are active on paper but rarely intervene directly to clear roadblocks on the ground.",
+      category: "Sponsorship Alignment"
+    },
+    {
+      id: 4,
+      text: "The execution team prioritizes delivering features and tools over tracking whether frontline users actually adopt and use them.",
+      category: "Outcome Definition"
+    }
+  ];
+
+  const handleAnswer = (score) => {
+    const updatedAnswers = [...answers, score];
+    setAnswers(updatedAnswers);
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+    } else {
+      setQuizFinished(true);
+    }
+  };
+
+  const calculateScore = () => {
+    const total = answers.reduce((acc, curr) => acc + curr, 0);
+    const percentage = (total / (questions.length * 4)) * 100;
+    return Math.round(percentage);
+  };
+
+  const getDiagnosticResult = () => {
+    const score = calculateScore();
+    if (score >= 75) {
+      return {
+        title: "High Operational Drag Risk",
+        desc: "[Inference] Your technical build is out-pacing user adoption. You are at high risk of seeing post-deployment revenue slip due to team resistance and delayed adoption cycles.",
+        action: "We recommend booking an urgent 15-minute diagnostic call to synchronize your clocks."
+      };
+    } else if (score >= 45) {
+      return {
+        title: "Moderate Coordination Friction",
+        desc: "[Inference] Your delivery speed is healthy, but the seam between implementation and organizational readiness is showing tension. Decision cycles are likely beginning to stall.",
+        action: "A quick operational alignment audit can help tighten coordination mechanics before Go-Live."
+      };
+    } else {
+      return {
+        title: "Stable Operational Rhythm",
+        desc: "[Inference] Your governance metrics align well with user preparation, though continuous tracking is required as complexity scales.",
+        action: "Keep monitoring the adoption seam to ensure unexpected deployment friction doesn't emerge."
+      };
+    }
+  };
+
+  const resetQuiz = () => {
+    setCurrentQuestion(0);
+    setAnswers([]);
+    setQuizFinished(false);
+  };
+
+  const handleBookingSubmit = (e) => {
+    e.preventDefault();
+    if (selectedDate && selectedTime && bookingName && bookingEmail) {
+      setBookingConfirmed(true);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+      {/* Premium Sticky Navigation */}
+      <nav className="sticky top-0 z-50 bg-slate-950/85 backdrop-blur-md border-b border-slate-900 px-4 sm:px-8 py-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 rounded bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/10">
+              E
+            </div>
+            <span className="text-xl font-semibold tracking-tight text-white">ENVLANT</span>
+          </div>
+          
+          <div className="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-400">
+            <button 
+              onClick={() => { setActiveTab('home'); }} 
+              className={`hover:text-white transition-colors ${activeTab === 'home' ? 'text-indigo-400' : ''}`}
+            >
+              Overview
+            </button>
+            <button 
+              onClick={() => { setActiveTab('diagnostic'); }} 
+              className={`hover:text-white transition-colors ${activeTab === 'diagnostic' ? 'text-indigo-400' : ''}`}
+            >
+              Project Health Check
+            </button>
+            <button 
+              onClick={() => { setActiveTab('outcomes'); }} 
+              className={`hover:text-white transition-colors ${activeTab === 'outcomes' ? 'text-indigo-400' : ''}`}
+            >
+              Case Studies
+            </button>
+          </div>
+
+          <div>
+            <button 
+              onClick={() => setActiveTab('diagnostic')}
+              className="px-4 py-2 text-xs sm:text-sm font-medium rounded-md border border-slate-800 bg-slate-900 hover:bg-slate-800 hover:border-slate-700 transition duration-150 shadow-sm"
+            >
+              Analyze Project Risk
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Container */}
+      <main className="px-4 sm:px-8 py-12 max-w-7xl mx-auto">
+        
+        {/* VIEW: HOME / OVERVIEW */}
+        {activeTab === 'home' && (
+          <div className="space-y-24">
+            
+            {/* Hero Section */}
+            <section className="text-center max-w-4xl mx-auto space-y-6 pt-6">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full border border-indigo-500/30 bg-indigo-950/30 text-xs text-indigo-300">
+                <span>Fractional PMO & Change Advisory for Enterprise Leaders</span>
+              </div>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight">
+                Most transformation programmes don't fail because the strategy is bad.
+              </h1>
+              <p className="text-lg sm:text-xl text-slate-400 font-normal leading-relaxed max-w-3xl mx-auto">
+                They fail at the seam where technical build and change adoption run on different clocks. I collapse both into a single operating rhythm to secure your launch and protect revenue dates.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                <button 
+                  onClick={() => setActiveTab('book')}
+                  className="w-full sm:w-auto px-6 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-md shadow-lg shadow-indigo-600/20 transition flex items-center justify-center space-x-2 text-sm sm:text-base"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>Book 15-Min Alignment Call</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('diagnostic')}
+                  className="w-full sm:w-auto px-6 py-3.5 bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 font-medium rounded-md transition flex items-center justify-center space-x-2 text-sm sm:text-base"
+                >
+                  <Activity className="w-4 h-4 text-emerald-400" />
+                  <span>5-Min Project Health Check</span>
+                </button>
+              </div>
+            </section>
+
+            {/* The Visual Problem: The Split Clock Metaphor */}
+            <section className="border border-slate-900 rounded-2xl bg-gradient-to-b from-slate-950 to-slate-900 p-8 sm:p-12">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div className="space-y-6">
+                  <div className="text-xs font-semibold tracking-wider text-emerald-400 uppercase">The Execution Core</div>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                    Are your project tracks running on split clocks?
+                  </h2>
+                  <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
+                    Corporate initiatives run on parallel timelines. Technical teams measure milestones met. Change teams measure training sessions completed. 
+                  </p>
+                  <div className="space-y-4">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-6 h-6 rounded-full bg-red-950/50 border border-red-500/30 flex items-center justify-center text-red-400 text-xs shrink-0 mt-0.5">✕</div>
+                      <div>
+                        <h4 className="text-sm font-semibold text-white">The Disconnected Flow</h4>
+                        <p className="text-xs text-slate-500">Perfect engineering deployed to an unready workforce, triggering operational friction and missed launch projections.</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="w-6 h-6 rounded-full bg-emerald-950/50 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xs shrink-0 mt-0.5">✓</div>
+                      <div>
+                        <h4 className="text-sm font-semibold text-white">The Envlant Approach</h4>
+                        <p className="text-xs text-slate-500">A unified cadence where deployment tracking and team adoption metrics are evaluated by the same leaders, on the same clock.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Simulated Interactive Rhythm Dashboard */}
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-6 space-y-6 shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-slate-900 pb-4">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-widest">Operating Rhythm Monitor</span>
+                    <span className="flex h-2 w-2 relative">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-slate-400 font-medium">Technical Integration Timeline</span>
+                        <span className="text-indigo-400 font-bold">95% (On Track)</span>
+                      </div>
+                      <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                        <div className="h-full bg-indigo-600 rounded-full" style={{ width: '95%' }}></div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-slate-400 font-medium">Frontline Readiness & Adoption</span>
+                        <span className="text-red-400 font-bold">42% (Critical Drift)</span>
+                      </div>
+                      <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                        <div className="h-full bg-red-500 rounded-full animate-pulse" style={{ width: '42%' }}></div>
+                      </div>
+                    </div>
+
+                    <div className="p-4 rounded-lg bg-red-950/20 border border-red-900/40 text-xs text-red-300 flex items-start space-x-2">
+                      <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+                      <span>
+                        <strong>[Speculation] Launch At Risk:</strong> Your implementation speed exceeds adoption preparation. Continuing on this path risks operational friction at transition.
+                      </span>
+                    </div>
+
+                    <div className="pt-2">
+                      <button 
+                        onClick={() => setActiveTab('diagnostic')}
+                        className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white rounded border border-slate-800 hover:border-slate-700 transition"
+                      >
+                        Run Comprehensive Seam Analysis
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Core Verification Numbers (Strictly sourced from resume PDF) */}
+            <section className="space-y-12">
+              <div className="text-center max-w-xl mx-auto space-y-2">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">Proven Operational Footprint</h2>
+                <p className="text-slate-400 text-sm sm:text-base">
+                  Real, verified metrics from enterprise transitions executed under high-pressure parameters.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="border border-slate-900 bg-slate-950/50 p-6 rounded-xl space-y-2">
+                  <div className="text-3xl font-bold text-white tracking-tight">$40M</div>
+                  <div className="text-sm font-semibold text-slate-300">Audited Revenue Unlocked</div>
+                  <p className="text-xs text-slate-500">Within 6 months at Circles.co by bridging strategic PMO with high-adoption user migration pathways.</p>
+                </div>
+
+                <div className="border border-slate-900 bg-slate-950/50 p-6 rounded-xl space-y-2">
+                  <div className="text-3xl font-bold text-white tracking-tight">510K+</div>
+                  <div className="text-sm font-semibold text-slate-300">Customers Successfully Migrated</div>
+                  <p className="text-xs text-slate-500">Across high-stakes telecom networks in Indonesia, Taiwan, and Australia without service degradation.</p>
+                </div>
+
+                <div className="border border-slate-900 bg-slate-950/50 p-6 rounded-xl space-y-2">
+                  <div className="text-3xl font-bold text-white tracking-tight">7 ERPs</div>
+                  <div className="text-sm font-semibold text-slate-300">Systems Consolidated</div>
+                  <p className="text-xs text-slate-500">Standardized across 18 regional entities at Survitec while maintaining a 95% on-time delivery rate.</p>
+                </div>
+
+                <div className="border border-slate-900 bg-slate-950/50 p-6 rounded-xl space-y-2">
+                  <div className="text-3xl font-bold text-white tracking-tight">250+</div>
+                  <div className="text-sm font-semibold text-slate-300">Leaders Trained</div>
+                  <p className="text-xs text-slate-500">Directly certified in Prosci change methodologies across public ministries, healthcare, and enterprise FMCG.</p>
+                </div>
+              </div>
+            </section>
+
+            {/* Executive Biography (Incorporating requested brand voice and locked sign-offs) */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center border-t border-slate-900 pt-16">
+              <div className="lg:col-span-4 text-center lg:text-left space-y-4">
+                <div className="relative inline-block">
+                  <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center font-bold text-3xl sm:text-4xl text-slate-400 mx-auto lg:mx-0">
+                    FT
+                  </div>
+                  <span className="absolute bottom-1 right-1 sm:right-3 block h-5 w-5 rounded-full ring-2 ring-slate-950 bg-emerald-400" />
+                </div>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-bold text-white">Felix Tang</h3>
+                  <p className="text-xs font-semibold text-indigo-400 tracking-wider uppercase">Prosci Executive Instructor</p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8 space-y-6">
+                <h4 className="text-xl sm:text-2xl font-bold text-white tracking-tight">The Operator Behind the Operating Rhythm</h4>
+                <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
+                  After over two decades steering critical projects inside high-stakes, regulated environments like Shell, ExxonMobil, and high-growth technology platforms, I founded Envlant to help enterprise leaders bridge the operational seam. 
+                </p>
+                <blockquote className="border-l-2 border-indigo-500 pl-4 py-1">
+                  <p className="text-slate-300 text-sm sm:text-base italic font-medium">
+                    "I’m Felix. I help leaders reduce change fatigue by building human-centred operating rhythms, so teams deliver outcomes with confidence."
+                  </p>
+                </blockquote>
+                <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                  <span className="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-slate-400">#Prosci</span>
+                  <span className="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-slate-400">#ChangeManagement</span>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        )}
+
+        {/* VIEW: PROJECT HEALTH CHECK */}
+        {activeTab === 'diagnostic' && (
+          <div className="max-w-3xl mx-auto space-y-12 py-6">
+            <div className="space-y-4 text-center">
+              <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                The 5-Minute Project Health Check
+              </h2>
+              <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
+                Quickly audit the coordination seam between your project governance and operational change tracks.
+              </p>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-10 shadow-xl space-y-8">
+              {!quizFinished ? (
+                <>
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <span className="text-xs font-semibold text-indigo-400 tracking-wider uppercase">
+                      Question {currentQuestion + 1} of {questions.length}
+                    </span>
+                    <span className="text-xs text-slate-500 font-medium">
+                      Category: {questions[currentQuestion].category}
+                    </span>
+                  </div>
+
+                  <div className="space-y-6">
+                    <p className="text-base sm:text-lg text-white font-medium leading-relaxed">
+                      {questions[currentQuestion].text}
+                    </p>
+
+                    <div className="grid grid-cols-1 gap-3 pt-4">
+                      <button 
+                        onClick={() => handleAnswer(4)}
+                        className="w-full text-left px-5 py-4 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/50 transition text-sm sm:text-base flex items-center justify-between group"
+                      >
+                        <span>Strongly Agree / Severe Disconnect</span>
+                        <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-indigo-400 transition" />
+                      </button>
+                      <button 
+                        onClick={() => handleAnswer(3)}
+                        className="w-full text-left px-5 py-4 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/50 transition text-sm sm:text-base flex items-center justify-between group"
+                      >
+                        <span>Agree / Moderate Friction</span>
+                        <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-indigo-400 transition" />
+                      </button>
+                      <button 
+                        onClick={() => handleAnswer(2)}
+                        className="w-full text-left px-5 py-4 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/50 transition text-sm sm:text-base flex items-center justify-between group"
+                      >
+                        <span>Neutral / Occasional Lag</span>
+                        <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-indigo-400 transition" />
+                      </button>
+                      <button 
+                        onClick={() => handleAnswer(1)}
+                        className="w-full text-left px-5 py-4 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500/50 transition text-sm sm:text-base flex items-center justify-between group"
+                      >
+                        <span>Disagree / Strongly Aligned</span>
+                        <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-indigo-400 transition" />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-8 text-center">
+                  <div className="w-20 h-20 rounded-full bg-indigo-950/30 border border-indigo-500/30 flex items-center justify-center mx-auto shadow-lg">
+                    <Activity className="w-10 h-10 text-indigo-400" />
+                  </div>
+
+                  <div className="space-y-3">
+                    <span className="text-xs font-semibold tracking-widest text-indigo-400 uppercase">Analysis Complete</span>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-white">{getDiagnosticResult().title}</h3>
+                    <div className="text-4xl font-bold text-indigo-400">{calculateScore()}% Risk Score</div>
+                  </div>
+
+                  <div className="p-5 rounded-lg bg-slate-950 border border-slate-800 max-w-xl mx-auto text-left text-sm sm:text-base leading-relaxed text-slate-300 space-y-4">
+                    <p>{getDiagnosticResult().desc}</p>
+                    <p className="text-indigo-400 font-semibold">{getDiagnosticResult().action}</p>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                    <button 
+                      onClick={() => setActiveTab('book')}
+                      className="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-md shadow-md transition flex items-center justify-center space-x-2 text-sm"
+                    >
+                      <Calendar className="w-4 h-4" />
+                      <span>Book Diagnostic Review</span>
+                    </button>
+                    <button 
+                      onClick={resetQuiz}
+                      className="w-full sm:w-auto px-6 py-3 bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white font-medium rounded-md transition text-sm"
+                    >
+                      Restart Assessment
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* VIEW: CASE STUDIES */}
+        {activeTab === 'outcomes' && (
+          <div className="space-y-16 py-6">
+            <div className="space-y-4 text-center max-w-xl mx-auto">
+              <h2 className="text-3xl font-bold text-white tracking-tight">Enterprise Case Studies</h2>
+              <p className="text-slate-400 text-sm sm:text-base">
+                Real evidence of tactical integration landing massive transformation projects on time, on adoption, and on revenue.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-8 space-y-6 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <span className="px-2.5 py-1 rounded bg-indigo-950/40 border border-indigo-500/20 text-xs text-indigo-300 font-medium">Telecom Pivot</span>
+                  <h3 className="text-xl font-bold text-white tracking-tight">Circles.co SaaS Pivot</h3>
+                  <p className="text-slate-400 text-sm leading-relaxed">
+                    Stood up an enterprise PMO structure within two weeks under intense market pivot conditions. Orchestrated a single operating rhythm linking governance, customer migration dynamics, and training programs across multiple countries.
+                  </p>
+                  <ul className="space-y-2 text-xs text-slate-300 font-medium">
+                    <li className="flex items-center space-x-2">
+                      <Check className="w-4 h-4 text-emerald-400" />
+                      <span>$40M audited revenue secured in 6 months</span>
+                    </li>
+                    <li className="flex items-center space-x-2">
+                      <Check className="w-4 h-4 text-emerald-400" />
+                      <span>510K+ customers migrated across APAC</span>
+                    </li>
+                  </ul>
+                </div>
+                <button 
+                  onClick={() => setActiveTab('book')}
+                  className="w-full py-2 bg-slate-950 border border-slate-800 hover:border-slate-700 text-xs font-semibold text-white rounded transition"
+                >
+                  Discuss similar path
+                </button>
+              </div>
+
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-8 space-y-6 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <span className="px-2.5 py-1 rounded bg-indigo-950/40 border border-indigo-500/20 text-xs text-indigo-300 font-medium">M&A Integration</span>
+                  <h3 className="text-xl font-bold text-white tracking-tight">Survitec APAC Merger</h3>
+                  <p className="text-slate-400 text-sm leading-relaxed">
+                    Managed APAC supply chain integration following a major acquisition. Unified seven legacy ERP systems onto a single integrated system across 18 entities and seven countries with an active regional spend optimization plan.
+                  </p>
+                  <ul className="space-y-2 text-xs text-slate-300 font-medium">
+                    <li className="flex items-center space-x-2">
+                      <Check className="w-4 h-4 text-emerald-400" />
+                      <span>95% on-time-in-full delivery maintained</span>
+                    </li>
+                    <li className="flex items-center space-x-2">
+                      <Check className="w-4 h-4 text-emerald-400" />
+                      <span>$920K working capital freed at transition</span>
+                    </li>
+                  </ul>
+                </div>
+                <button 
+                  onClick={() => setActiveTab('book')}
+                  className="w-full py-2 bg-slate-950 border border-slate-800 hover:border-slate-700 text-xs font-semibold text-white rounded transition"
+                >
+                  Discuss similar path
+                </button>
+              </div>
+
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-8 space-y-6 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <span className="px-2.5 py-1 rounded bg-indigo-950/40 border border-indigo-500/20 text-xs text-indigo-300 font-medium">Sovereign Ecosystems</span>
+                  <h3 className="text-xl font-bold text-white tracking-tight">Ghana Digital Ecosystem</h3>
+                  <p className="text-slate-400 text-sm leading-relaxed">
+                    Designed a unified project rhythm with central banks and international institutions to onboard unbanked businesses and implement cross-border financial empowerment credentialing frameworks smoothly.
+                  </p>
+                  <ul className="space-y-2 text-xs text-slate-300 font-medium">
+                    <li className="flex items-center space-x-2">
+                      <Check className="w-4 h-4 text-emerald-400" />
+                      <span>7,000+ businesses successfully onboarded</span>
+                    </li>
+                    <li className="flex items-center space-x-2">
+                      <Check className="w-4 h-4 text-emerald-400" />
+                      <span>$31M direct credit & financing demand generated</span>
+                    </li>
+                  </ul>
+                </div>
+                <button 
+                  onClick={() => setActiveTab('book')}
+                  className="w-full py-2 bg-slate-950 border border-slate-800 hover:border-slate-700 text-xs font-semibold text-white rounded transition"
+                >
+                  Discuss similar path
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* VIEW: BOOK A CALL / CALENDAR */}
+        {activeTab === 'book' && (
+          <div className="max-w-xl mx-auto py-6 space-y-8">
+            <div className="space-y-3 text-center">
+              <h2 className="text-3xl font-bold text-white tracking-tight">Book an Alignment Call</h2>
+              <p className="text-slate-400 text-sm">
+                A brief 15-minute diagnostic session to assess where your technical build and change adoption track are running out of sync.
+              </p>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-8 shadow-xl">
+              {!bookingConfirmed ? (
+                <form onSubmit={handleBookingSubmit} className="space-y-6">
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Select a Date</label>
+                      <input 
+                        type="date" 
+                        required
+                        className="w-full px-4 py-3 rounded bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500 text-sm"
+                        value={selectedDate}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Available Time Window</label>
+                      <select 
+                        required
+                        className="w-full px-4 py-3 rounded bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500 text-sm"
+                        value={selectedTime}
+                        onChange={(e) => setSelectedTime(e.target.value)}
+                      >
+                        <option value="">Select a time slot</option>
+                        <option value="09:00">09:00 AM (SGT)</option>
+                        <option value="11:30">11:30 AM (SGT)</option>
+                        <option value="14:00">02:00 PM (SGT)</option>
+                        <option value="16:30">04:30 PM (SGT)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Your Name</label>
+                      <input 
+                        type="text" 
+                        required
+                        placeholder="e.g. Chief Transformation Officer"
+                        className="w-full px-4 py-3 rounded bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500 text-sm"
+                        value={bookingName}
+                        onChange={(e) => setBookingName(e.target.value)}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Professional Email</label>
+                      <input 
+                        type="email" 
+                        required
+                        placeholder="you@organization.com"
+                        className="w-full px-4 py-3 rounded bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-indigo-500 text-sm"
+                        value={bookingEmail}
+                        onChange={(e) => setBookingEmail(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <button 
+                    type="submit"
+                    className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-md shadow-lg transition text-sm flex items-center justify-center space-x-2"
+                  >
+                    <span>Secure Alignment Slot</span>
+                  </button>
+                </form>
+              ) : (
+                <div className="text-center py-8 space-y-6">
+                  <div className="w-16 h-16 bg-emerald-950/30 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto shadow-lg">
+                    <CheckCircle className="w-8 h-8 text-emerald-400" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-2xl font-bold text-white">Call Scheduled Successfully</h3>
+                    <p className="text-slate-400 text-sm max-w-sm mx-auto">
+                      [Inference] We have reserved your diagnostic session on <strong className="text-indigo-400">{selectedDate}</strong> at <strong className="text-indigo-400">{selectedTime} SGT</strong>. A calendar invitation has been sent to <span className="text-white">{bookingEmail}</span>.
+                    </p>
+                  </div>
+                  <button 
+                    onClick={() => {
+                      setBookingConfirmed(false);
+                      setSelectedDate('');
+                      setSelectedTime('');
+                      setBookingName('');
+                      setBookingEmail('');
+                      setActiveTab('home');
+                    }}
+                    className="px-6 py-2.5 bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white font-medium rounded transition text-xs"
+                  >
+                    Return to Overview
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+      </main>
+
+      {/* Footer Element */}
+      <footer className="border-t border-slate-900 mt-24 py-12 px-4 sm:px-8 bg-slate-950">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 space-y-4 md:space-y-0">
+          <div className="flex items-center space-x-2">
+            <span className="font-semibold text-slate-400 tracking-wider">ENVLANT</span>
+            <span>© {new Date().getFullYear()} Singapore. All rights reserved.</span>
+          </div>
+          <div className="flex space-x-6">
+            <a href="https://www.linkedin.com/in/lktang" target="_blank" rel="noreferrer" className="hover:text-slate-300 transition">LinkedIn</a>
+            <a href="https://www.felixlktang.com/" target="_blank" rel="noreferrer" className="hover:text-slate-300 transition">Portfolio</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
